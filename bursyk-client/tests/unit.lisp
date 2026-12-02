@@ -1531,6 +1531,16 @@ keeps its own LogLevel back; -q and -o LogLevel are recorded in :LOG-LEVEL."
   (is (equal (asdf:component-version (asdf:find-system "bursyk-client"))
              burs::+burs-version+)))
 
+(test clingon-default-flags-do-not-shadow-burs-flags
+  "CLINGON's own --version and --help are removed by key, so burs keeps its
+-V/--version pair and treats --help like any other unknown option.  Newer
+CLINGON versions create fresh default flags instead of exporting globals."
+  (let ((keys (mapcar #'clingon:option-key
+                      (clingon:command-options (burs::make-burs-command)))))
+    (is (not (member :clingon.version.flag keys)))
+    (is (not (member :clingon.help.flag keys)))
+    (is (member :version keys))))
+
 ;;; ---- ObscureKeystrokeTiming ----
 
 (test obscure-keystroke-timing-interval

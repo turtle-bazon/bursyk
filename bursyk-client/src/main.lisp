@@ -267,12 +267,13 @@ for every invocation keeps two parses from sharing state."
     ;; --version would print "burs version ...", so drop that default and
     ;; keep the --version/-V pair defined above.  ssh has no --help either:
     ;; like any other unknown option it is a one-line refusal and the usage
-    ;; text, so CLINGON's default help flag is dropped as well.
+    ;; text, so CLINGON's default help flag is dropped as well.  The default
+    ;; flags are matched by key: newer CLINGON versions build a fresh flag
+    ;; per command instead of exporting one global object.
     (setf (clingon:command-options command)
           (remove-if (lambda (option)
-                       (let ((long (clingon:option-long-name option)))
-                         (or (eq option clingon:*default-version-flag*)
-                             (and long (string= long "help")))))
+                       (member (clingon:option-key option)
+                               '(:clingon.version.flag :clingon.help.flag)))
                      (clingon:command-options command)))
     command))
 
