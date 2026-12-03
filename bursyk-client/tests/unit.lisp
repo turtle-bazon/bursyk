@@ -1795,6 +1795,29 @@ and ProxyJump/ProxyCommand stay off the output when unset."
                       "updatehostkeys ask"))
         (is (search line text) line)))))
 
+(test print-config-reports-pubkey-authentication-modes
+  "The 10.6 multistate spellings are printed as OpenSSH prints them."
+  (dolist (case '(("yes" "true")
+                  ("no" "false")
+                  ("unbound" "unbound")
+                  ("host-bound" "host-bound")))
+    (let* ((config
+             (cl-pnet-ssh::%make-ssh-config
+              :directives
+              (list (cl-pnet-ssh::ssh-config-option-line
+                     (format nil "PubkeyAuthentication ~A" (first case))))))
+           (options nil))
+      (cl-pnet-ssh:ssh-config-resolve
+       config "alias.example"
+       :on-options (lambda (value) (setf options value)))
+      (let ((burs::*options* (empty-options))
+            (text (with-output-to-string (*standard-output*)
+                    (burs::print-config-options
+                     "alias.example" options nil))))
+        (is (search (format nil "pubkeyauthentication ~A" (second case))
+                    text)
+            (first case))))))
+
 (test print-config-accepts-sha1-rsa-names
   "HostKeyAlgorithms and the accepted-key lists may name SHA-1 ssh-rsa."
   (let* ((config

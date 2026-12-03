@@ -3436,9 +3436,18 @@ decides both which hop is stored and which failure is reported first."
         ((member keyword '("pubkeyauthentication" "dsaauthentication")
                  :test #'string=)
          ;; DSAAuthentication is the obsolete name ssh still maps to the
-         ;; public-key switch.
+         ;; public-key switch.  Since 10.6 the value is a multistate:
+         ;; UNBOUND and HOST-BOUND both enable public-key authentication,
+         ;; and differ only in the host-bound extension.  Keep the spelling
+         ;; so -G reports it as OpenSSH does; the authentication layer only
+         ;; needs to know that the method is enabled.
          (setf (ssh-config-options-pubkey-authentication options)
-               (if (boolean) :yes :no)))
+               (ssh-config-multistate
+                line value
+                '(("true" . :yes) ("yes" . :yes)
+                  ("false" . :no) ("no" . :no)
+                  ("unbound" . :unbound)
+                  ("host-bound" . :host-bound)))))
         ((string= keyword "passwordauthentication")
          (setf (ssh-config-options-password-authentication options)
                (boolean)))

@@ -6026,13 +6026,15 @@ and known-hosts files) are printed as this client will actually use them."
       (format t "proxyusefdpass ~A~%"
               (yes-no (cl-pnet-ssh:ssh-config-options-proxy-use-fdpass
                        options)))
-      ;; PubkeyAuthentication is a multistate in 10.6, so yes prints true.
+      ;; PubkeyAuthentication is a multistate in 10.6: yes prints true, and
+      ;; the two host-bound spellings print themselves.
       (format t "pubkeyauthentication ~A~%"
-              (if (eq (cl-pnet-ssh:ssh-config-options-pubkey-authentication
-                       options)
-                      :no)
-                  "false"
-                  "true"))
+              (case (cl-pnet-ssh:ssh-config-options-pubkey-authentication
+                     options)
+                (:no "false")
+                (:unbound "unbound")
+                (:host-bound "host-bound")
+                (t "true")))
       (let ((setting (or (getf *options* :request-tty)
                          (cl-pnet-ssh:ssh-config-options-request-tty
                           options))))

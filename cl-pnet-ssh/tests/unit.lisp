@@ -8877,6 +8877,31 @@ across an alias and its canonical name."
       (is (eq :yes
               (cl-pnet-ssh:ssh-config-options-pubkey-authentication options))))))
 
+(test pubkey-authentication-accepts-host-bound-modes
+  "PubkeyAuthentication's 10.6 multistate keeps unbound and host-bound by
+name, and both still enable public-key authentication."
+  (flet ((resolve (value)
+           (let ((condition nil)
+                 (options nil))
+             (ssh-config-resolve
+              (cl-pnet-ssh::%make-ssh-config
+               :directives
+               (list (cl-pnet-ssh::ssh-config-option-line
+                      (format nil "PubkeyAuthentication ~A" value))))
+              "alias"
+              :on-options (lambda (result) (setf options result))
+              :on-error (lambda (result) (setf condition result)))
+             (values condition options))))
+    (dolist (case '(("unbound" . :unbound)
+                    ("HOST-BOUND" . :host-bound)
+                    ("yes" . :yes)
+                    ("false" . :no)))
+      (multiple-value-bind (condition options) (resolve (car case))
+        (is (null condition) (car case))
+        (is (eq (cdr case)
+                (cl-pnet-ssh:ssh-config-options-pubkey-authentication options))
+            (car case))))))
+
 (test warn-weak-crypto-is-parsed
   "WarnWeakCrypto accepts the multistate spellings ssh's table knows, maps
 no-pq-kex to off as readconf does, rejects anything else, and keeps the first
